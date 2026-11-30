@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="96x96" href="icon-96.png">
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=0.5">
+<title>Aurora</title>
+<style>
+:root{--bg:#050505;--card:#0d0e10;--card2:#17191c;--ln:#1d2024;--tx:#f3f4f6;--mut:#6f757c;--ac:#c8f542;--acf:#0a0c00;--ok:#4ade80;--bad:#f87171;--r:22px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{height:100%;display:flex;flex-direction:column;max-width:560px;margin:auto}
+.top{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;background:#050505e6;backdrop-filter:blur(12px)}
+.logo{display:block;flex:none;border-radius:11px}
+.brand{flex:1;min-width:0}.brand b{display:block;font-size:17px;line-height:1.2}
+.build{display:block;color:#a1a7ae;font-size:11px;font-weight:600}
+.lk{background:none;border:0;color:var(--tx);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.view{display:none;flex:1;overflow-y:auto;padding:14px 16px 120px}
+.view.on{display:block;animation:in .25s}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+h1{font-size:34px;line-height:1.05;margin:0 0 18px;letter-spacing:-1px}h1 em{font-style:normal;color:var(--ac)}
+.dt{color:var(--mut);margin:6px 0 8px;text-transform:capitalize}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:var(--r);padding:18px;margin-bottom:12px}
+.glow{background:radial-gradient(120% 90% at 100% 0,#2a2370 0,transparent 62%),var(--card)}
+.lbl{font-size:11px;text-transform:uppercase;letter-spacing:.16em;color:var(--mut);margin-bottom:8px;font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}.grid .card{margin:0}
+.big{font-size:32px;font-weight:800;letter-spacing:-1px}.mut{color:var(--mut)}.sm{font-size:13px}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.ic{width:46px;height:46px;border-radius:14px;background:#2a1fa8;display:grid;place-items:center;flex:none}
+.ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.btn{border:0;border-radius:16px;padding:14px 18px;font:inherit;font-weight:700;background:var(--ac);color:var(--acf);cursor:pointer}
+.btn.s{background:var(--card2);color:var(--tx)}.btn.b{width:100%}
+.ai{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.ai a{text-decoration:none;text-align:center;padding:14px;border-radius:16px;font-weight:700;background:var(--card2);color:var(--tx)}
+input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--card2);border:1px solid var(--ln);border-radius:16px;padding:14px;margin-bottom:10px;outline:none}
+input:focus,textarea:focus{border-color:var(--ac)}
+textarea{min-height:60vh;resize:none;line-height:1.5}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:9px 16px;border-radius:99px;background:var(--card);border:1px solid var(--ln);color:var(--mut);font-weight:600;font-size:14px;cursor:pointer}
+.chip.on{background:var(--ac);color:var(--acf);border-color:var(--ac)}
+.item{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.item+.item{border-top:1px solid var(--ln);margin-top:12px;padding-top:12px}
+.sw{position:relative;width:52px;height:32px;flex:none}.sw input{display:none}
+.sw span{position:absolute;inset:0;background:var(--card2);border-radius:99px;transition:.2s}
+.sw span:after{content:"";position:absolute;width:24px;height:24px;left:4px;top:4px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--ac)}.sw input:checked+span:after{transform:translateX(20px);background:var(--acf)}
+.fab{position:fixed;right:max(18px,calc(50% - 262px));bottom:calc(env(safe-area-inset-bottom) + 90px);width:58px;height:58px;border-radius:20px;border:0;background:var(--ac);color:var(--acf);font-size:30px;font-weight:700;box-shadow:0 10px 30px #c8f54233;cursor:pointer;z-index:5}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:560px;margin:auto;display:flex;background:#0d0e10ee;backdrop-filter:blur(14px);border-top:1px solid var(--ln);padding:8px 4px calc(env(safe-area-inset-bottom) + 8px);z-index:6}
+nav button{flex:1;background:none;border:0;color:var(--mut);font:inherit;font-size:11px;font-weight:600;padding:6px 0;cursor:pointer}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block;margin:0 auto 3px}
+nav button.on{color:var(--ac)}
+.sheet{position:fixed;inset:0;background:#000b;z-index:10;display:none;align-items:flex-end}.sheet.open{display:flex}
+.sheet>div{background:var(--card);border-top:1px solid var(--ln);width:100%;max-width:560px;margin:auto;border-radius:28px 28px 0 0;padding:20px 16px calc(env(safe-area-inset-bottom) + 20px);max-height:92%;overflow:auto}
+.sheet h1{font-size:24px}
+.seg{display:flex;background:var(--card2);border-radius:16px;padding:4px;margin-bottom:10px}
+.seg span{flex:1;text-align:center;padding:11px;border-radius:13px;font-weight:700;color:var(--mut);cursor:pointer}.seg span.on{background:var(--ac);color:var(--acf)}
+.bar{height:8px;background:var(--card2);border-radius:9px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--ac)}
+.news-section{margin-top:28px;--news-muted:#a1a7ae}
+.news-heading{margin:0 0 14px;font-size:25px;line-height:1.15;letter-spacing:-.5px}
+.news-search label{display:block;margin-bottom:6px;color:var(--news-muted);font-size:13px;font-weight:600}
+.news-search-fields{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.news-search-field{position:relative;display:flex;align-items:center;min-width:0}
+.news-search-field svg{position:absolute;left:14px;width:18px;height:18px;stroke:var(--news-muted);stroke-width:1.7;fill:none;pointer-events:none}
+.news-search-field input{margin:0;padding-left:40px}
+.news-topics{flex-wrap:wrap;overflow:visible;margin:12px 0 6px}
+.news-topics:empty{display:none}
+.news-section .chip{font-family:inherit;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.news-section .chip:not(.on){color:var(--news-muted)}
+.news-manage{margin:10px 0 18px;color:var(--news-muted);font-size:13px}
+.news-manage summary{display:list-item;width:fit-content;padding:6px 0;cursor:pointer;font-weight:600}
+.news-manage-panel{padding:14px;margin-top:4px;border:1px solid var(--ln);border-radius:16px;background:var(--card)}
+.news-manage-panel p{margin:0 0 10px}
+.news-manage-panel ul{padding:0;margin:0 0 12px;list-style:none}
+.news-manage-panel li{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--ln);padding:6px 0;color:var(--tx)}
+.news-manage-panel li span{overflow-wrap:anywhere}
+.news-manage-panel li button,.news-manage-panel>button,.news-feed-heading button,.news-state button{font-size:13px;padding:9px 12px}
+.news-feed-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.news-feed-heading h3{min-width:0;overflow-wrap:anywhere;margin:0;font-size:16px}
+.news-feed-heading button{flex:none}
+.news-state strong{display:block;color:var(--tx);overflow-wrap:anywhere}
+.news-state p{margin:5px 0 0;color:var(--news-muted);font-size:14px}
+.news-state button{margin-top:12px}
+.news-skeleton{height:10px;background:var(--card2);border-radius:10px;margin-top:12px}
+.news-skeleton:last-child{width:58%}
+.news-section :is(button,summary,a):focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.news a{color:var(--tx);text-decoration:none;font-weight:600;display:block}.news .src{color:var(--news-muted);font-size:12px;font-weight:400;margin-top:3px}
+.fc{display:flex;gap:8px}.fc div{flex:1;background:#ffffff0d;border-radius:14px;padding:10px;font-size:12px;text-align:center}
+.nt{cursor:pointer;position:relative;overflow:hidden;padding-left:22px}.nt:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--card2)}.nt.rem:before{background:var(--ac)}
+.nt .pv{white-space:pre-line;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.nt .note-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px}
+.nt .note-meta .chip{font-size:12px;padding:4px 9px}
+.lupa{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:14px;border:0;background:#ffffff1a;color:var(--tx);font-size:18px;cursor:pointer}
+.nview{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;font-size:17px}
+#ring{display:none;position:fixed;inset:0;z-index:20;background:radial-gradient(100% 70% at 50% 0,#2a2370,#050505);flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;padding:30px}
+#ring.on{display:flex}#ring .big{font-size:84px;color:var(--ac)}
+.msg{max-width:88%;padding:12px 15px;border-radius:20px;margin-bottom:8px;white-space:pre-wrap}
+.msg.u{background:var(--ac);color:var(--acf);margin-left:auto;border-bottom-right-radius:6px}.msg.a{background:var(--card2);border-bottom-left-radius:6px}
+.comp{position:sticky;bottom:84px;display:flex;gap:8px;background:var(--bg);padding:8px 0}.comp input{margin:0}
+</style></head><body>
+<div id="app">
+<header class="top"><img class="logo" src="icon-96.png" width="38" height="38" alt=""><div class="brand"><b>Aurora</b><small class="build">Build 0.5</small></div><span id="hora" class="mut sm"></span><button id="inst" class="lk" hidden onclick="instalar()">Instalar</button></header>
+
+<div class="view on" id="v-hoje">
+  <div class="dt" id="dt"></div>
+  <h1><span id="hi"></span><br><em id="nome" onclick="mudaNome()"></em></h1>
+  <div class="card item" onclick="ir('ia');planejar()"><div class="ic" style="color:#fff"><svg viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg></div><div style="flex:1"><b>Planejar meu dia</b><div class="mut sm">Converse com a IA</div></div><span class="mut">→</span></div>
+  <div class="card glow" style="position:relative"><button class="lupa" onclick="abreCidade()" aria-label="Buscar cidade">🔍</button><div id="clima">Carregando…</div></div>
+  <div class="grid">
+    <div class="card" onclick="ir('notas')"><div class="lbl">Próximo lembrete</div><div id="hNext" class="big" style="font-size:26px">—</div><div id="hNextS" class="mut sm"></div></div>
+    <div class="card" onclick="ir('fin')"><div class="lbl">Saldo do mês</div><div id="hSaldo" class="big" style="font-size:22px">—</div><div id="hSaldoS" class="mut sm"></div></div>
+  </div>
+  <section class="news-section" aria-labelledby="newsTitle">
+    <h2 class="news-heading" id="newsTitle">Notícias</h2>
+    <form class="news-search" role="search" aria-label="Notícias" onsubmit="event.preventDefault();buscaTema()">
+      <label for="tQ">Buscar por assunto</label>
+      <div class="news-search-fields">
+        <div class="news-search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="tQ" type="search" placeholder="Ex.: Fórmula 1 ou Selic" maxlength="100" autocomplete="off" oninput="this.setCustomValidity('')" required></div>
+        <button class="btn" type="submit">Buscar</button>
+      </div>
+    </form>
+    <div class="chips news-topics" id="nChips" role="group" aria-label="Temas salvos"></div>
+    <details class="news-manage">
+      <summary id="tManage">Gerenciar temas salvos</summary>
+      <div class="news-manage-panel">
+        <p id="tHelp">Para adicionar um tema, faça uma busca e toque em Salvar tema.</p>
+        <ul id="tList"></ul>
+        <button class="btn s" type="button" onclick="resetTemas()">Restaurar temas padrão</button>
+      </div>
+    </details>
+    <div class="news-feed-heading"><h3 id="tCurrent" tabindex="-1">Notícias recentes</h3><button class="btn s" id="tSave" type="button" onclick="salvaTema()" hidden>Salvar tema</button></div>
+    <div class="card news" id="nBody" aria-live="polite" aria-busy="true">Carregando notícias…</div>
+  </section>
+</div>
+
+<div class="view" id="v-notas"><h1>Notas</h1>
+  <div class="card" id="nStat"></div>
+  <div class="comp" style="position:static;padding-top:0"><input id="qIn" placeholder="Nova nota ou tarefa (ex: comprar amaciante)" onkeydown="if(event.key==='Enter')rapida()"><button class="btn" onclick="rapida()">+</button></div>
+  <div id="nList"></div><button class="fab" onclick="novaNota()">✎</button></div>
+
+<div class="view" id="v-fin"><h1>Finanças</h1>
+  <div class="card"><div class="lbl" id="fMes"></div><div id="fSaldo" class="big"></div><div id="fSub" class="mut sm"></div><div class="bar"><i id="fBar" style="width:0"></i></div></div>
+  <div class="card"><div class="lbl">Gastos por categoria</div><div id="fCat" class="mut sm">Sem lançamentos.</div></div>
+  <div class="card"><div class="lbl">Lançamentos</div><div id="fList" class="mut sm">Nada ainda.</div></div>
+  <button class="fab" onclick="abre('shF')">+</button>
+</div>
+
+<div class="view" id="v-ia"><h1>Assistente</h1>
+  <div class="chips" id="pChips"></div>
+  <div id="iaKey"></div>
+  <div id="chat"></div>
+  <div class="comp"><input id="cIn" placeholder="Pergunte ou peça um plano…" onkeydown="if(event.key==='Enter')enviarUI()"><button class="btn" onclick="enviarUI()">➤</button></div>
+</div>
+
+<nav id="nav">
+  <button data-v="hoje" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Início</button><button data-v="notas"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg>Notas</button><button data-v="fin"><svg viewBox="0 0 24 24"><path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l2-3h12M16 14h2"/></svg>Finanças</button><button data-v="ia"><svg viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg>IA</button>
+</nav>
+</div>
+
+<!-- SHEETS -->
+<div class="sheet" id="shR" style="z-index:11" onclick="if(event.target===this)fecha('shR')"><div>
+  <h1>Adicionar lembrete?</h1><div id="rTit" class="mut" style="margin:-10px 0 14px"></div>
+  <div class="chips"><span class="chip" onclick="rapidoR(1)">Em 1 hora</span><span class="chip" onclick="rapidoR(2)">Hoje 18h</span><span class="chip" onclick="rapidoR(3)">Amanhã 9h</span></div>
+  <div class="grid" style="margin-bottom:10px"><input type="date" id="rD" style="margin:0"><input type="time" id="rT" style="margin:0"></div>
+  <select id="rRep"><option value="none">Uma vez</option><option value="day">Todo dia</option><option value="week">Toda semana</option></select>
+  <button class="btn b" onclick="salvaRem()">Agendar lembrete</button>
+  <button class="btn s b" style="margin-top:8px" id="rRem" onclick="tiraRem()">Agora não</button></div></div>
+<div class="sheet" id="shF" onclick="if(event.target===this)fecha('shF')"><div>
+  <h1 style="font-size:22px">Novo lançamento</h1>
+  <div class="seg"><span id="tS" class="on" onclick="setT('s')">Saída</span><span id="tE" onclick="setT('e')">Entrada</span></div>
+  <input id="fV" type="number" step="0.01" inputmode="decimal" placeholder="Valor (R$)" style="font-size:26px;font-weight:800"><input id="fD" placeholder="Descrição">
+  <select id="fC"><option>Moradia</option><option>Comida</option><option>Transporte</option><option>Lazer</option><option>Assinaturas</option><option>Outros</option></select>
+  <button class="btn b" onclick="addFin()">Salvar</button></div></div>
+<div class="sheet" id="shN" style="background:var(--bg);align-items:stretch"><div style="border-radius:0;max-height:100%;height:100%;background:var(--bg);border:0">
+  <div class="item" style="margin-bottom:16px"><button class="btn s" onclick="fechaNota()">← Voltar</button><div id="nBtns" style="display:flex;gap:8px"></div></div>
+  <div id="nView"></div>
+  <form id="nEdit" style="display:none" onsubmit="event.preventDefault();salvaNota()"><textarea id="nTxt" aria-label="Texto da nota" placeholder="Escreva sua nota…" oninput="this.setCustomValidity('')" required></textarea>
+    <div class="grid" style="margin-top:8px"><button class="btn s" type="button" onclick="cancelaEd()">Cancelar</button><button class="btn" type="submit">Salvar</button></div></form>
+</div></div>
+<div class="sheet" id="shC" onclick="if(event.target===this)fecha('shC')"><div>
+  <h1>Buscar cidade</h1>
+  <input id="cQ" placeholder="Digite a cidade (ex: Porto Alegre)" oninput="buscaCid()" autocomplete="off">
+  <button class="btn s b" id="bLoc" onclick="minhaLoc()" style="margin-bottom:12px">📍 Usar minha localização</button>
+  <div id="cRes" class="mut sm">Digite pelo menos 2 letras.</div></div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],R=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+let reg=null;if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>reg=r).catch(()=>{});
+
+/* navegação */
+function ir(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));scrollTo(0,0)}
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)ir(b.dataset.v)};
+const abre=id=>$(id).classList.add('open'),fecha=id=>$(id).classList.remove('open');
+
+/* relógio */
+function tick(){const n=new Date(),h=n.getHours();
+ $('hora').textContent=n.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+ $('dt').textContent=n.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+ $('hi').textContent=h<12?'Bom dia,':h<18?'Boa tarde,':'Boa noite,';
+ venceu();if(n.getSeconds()===0)proximo()}
+let nome=ld('nome','');function mudaNome(){const n=prompt('Como devo te chamar?',nome);if(n){nome=n;sv('nome',n);$('nome').textContent=n+'.'}}
+setInterval(tick,1000);
+
+/* clima */
+let geo=ld('geo',{n:'Porto Alegre',la:-30.03,lo:-51.23});
+const WC={0:'Céu limpo ☀️',1:'Quase limpo 🌤',2:'Parcialmente nublado ⛅',3:'Nublado ☁️',45:'Neblina 🌫',48:'Neblina 🌫',51:'Garoa 🌦',53:'Garoa 🌦',55:'Garoa 🌦',61:'Chuva fraca 🌧',63:'Chuva 🌧',65:'Chuva forte 🌧',80:'Pancadas 🌧',81:'Pancadas 🌧',82:'Pancadas ⛈',95:'Trovoadas ⛈',96:'Trovoadas ⛈',99:'Trovoadas ⛈'};
+async function clima(){try{
+ const r=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${geo.la}&longitude=${geo.lo}&current=temperature_2m,apparent_temperature,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=4`)).json();
+ const c=r.current,d=r.daily;
+ $('clima').innerHTML=`<div class="lbl">Agora em ${geo.n}</div><div class="big" style="font-size:56px;margin:6px 0 0">${Math.round(c.temperature_2m)}°</div><div>${WC[c.weather_code]||''}</div><div class="mut sm" style="margin:22px 0 12px">Sensação de ${Math.round(c.apparent_temperature)}°. Use a lupa para trocar a cidade.</div><div class="fc">`+
+ d.time.slice(1).map((t,i)=>`<div><b>${DIAS[new Date(t+'T12:00').getDay()]}</b><br>${Math.round(d.temperature_2m_min[i+1])}°/${Math.round(d.temperature_2m_max[i+1])}°<br>🌧 ${d.precipitation_probability_max[i+1]}%</div>`).join('')+'</div>'}
+ catch(e){$('clima').innerHTML='<div class="lbl">Clima</div><div class="mut">Sem conexão com o serviço de clima.</div>'}}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let cTm=null,cLista=[];
+function abreCidade(){$('cQ').value='';$('cRes').textContent='Digite pelo menos 2 letras.';$('bLoc').style.display=nativoApp()?'none':'block';abre('shC');setTimeout(()=>$('cQ').focus(),250)}
+const nativoApp=()=>!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+function buscaCid(){clearTimeout(cTm);const q=$('cQ').value.trim();if(q.length<2){$('cRes').textContent='Digite pelo menos 2 letras.';return}
+ cTm=setTimeout(async()=>{try{
+  const r=await(await fetch('https://geocoding-api.open-meteo.com/v1/search?count=8&language=pt&format=json&name='+encodeURIComponent(q))).json();
+  cLista=r.results||[];
+  $('cRes').innerHTML=cLista.map((c,i)=>`<div class="item" style="padding:12px 0" onclick="escolheCid(${i})"><div><b style="color:var(--tx)">${esc(c.name)}</b><div class="mut sm">${esc([c.admin2,c.admin1,c.country].filter(Boolean).join(', '))}</div></div><span class="mut">›</span></div>`).join('')||'Nenhuma cidade encontrada.'
+ }catch(e){$('cRes').textContent='Sem conexão para buscar cidades.'}},350)}
+function escolheCid(i){const c=cLista[i];geo={n:c.name+(c.admin1?' - '+c.admin1:''),la:c.latitude,lo:c.longitude};sv('geo',geo);fecha('shC');clima()}
+function minhaLoc(){if(!navigator.geolocation)return alert('Localização indisponível neste aparelho.');
+ navigator.geolocation.getCurrentPosition(p=>{geo={n:'Minha localização',la:p.coords.latitude,lo:p.coords.longitude};sv('geo',geo);fecha('shC');clima()},()=>alert('Não consegui acessar a localização. Busque pelo nome da cidade.'))}
+
+/* notas + lembretes */
+let notas=ld('notas',[]),cur=-1,edit=false,nidc=ld('nidc',1);
+const uid=()=>Math.random().toString(36).slice(2);
+notas.forEach(nota=>{if(!nota.id)nota.id=uid();nota.x=[nota.t,nota.x].filter(Boolean).join('\n');delete nota.t});
+const nativo=nativoApp();
+const LN=nativo?Capacitor.Plugins.LocalNotifications:null;
+const titulo=nota=>(nota.x.trim().split(/\r?\n/,1)[0]||'Nota').slice(0,80);
+const p2=n=>String(n).padStart(2,'0'),dstr=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+const fmtR=r=>new Date(r.ts).toLocaleString('pt-BR',{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+(r.rep==='day'?' · todo dia':r.rep==='week'?' · toda semana':'');
+const fmtD=ts=>ts?new Date(ts).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}):'';
+async function nativoInit(){if(!LN)return;try{await LN.createChannel({id:'lembretes',name:'Lembretes',importance:5,visibility:1,vibration:true})}catch(e){}}
+
+/* permissão + status das notificações */
+async function permNotif(){try{if(LN){const p=await LN.requestPermissions();return p.display==='granted'}
+ if(!('Notification' in window))return false;return(await Notification.requestPermission())==='granted'}catch(e){return false}}
+async function notificar(t,b){try{
+ if(LN){await LN.schedule({notifications:[{id:999999,title:t,body:b,channelId:'lembretes',schedule:{at:new Date(Date.now()+1500),allowWhileIdle:true}}]});return}
+ const r=await navigator.serviceWorker.ready;await r.showNotification(t,{body:b,vibrate:[200,100,200]})}
+ catch(e){alert('Não consegui notificar: '+(e.message||e))}}
+async function statusNotif(){const el=$('nStat');try{
+ let ok=false;
+ if(LN)ok=(await LN.checkPermissions()).display==='granted';
+ else if(!('Notification' in window)){el.innerHTML='<div class="lbl">Notificações</div><div class="sm">Este navegador não libera notificações. No iPhone, toque em Compartilhar → <b>Adicionar à Tela de Início</b> e abra o app pelo ícone novo. Depois volte aqui para ativar.</div>';return}
+ else ok=Notification.permission==='granted';
+ const bloq=!LN&&Notification.permission==='denied';
+ el.innerHTML=ok?`<div class="item"><div><div class="lbl" style="margin:0">Notificações</div><div class="ok">● Ativas</div></div><button class="btn s" onclick="testaNotif()">Testar</button></div>`+(LN?'':'<div class="mut sm" style="margin-top:8px">No navegador o aviso só chega com o app aberto. O app Android avisa sempre.</div>')
+ :bloq?'<div class="lbl">Notificações</div><div class="sm">Bloqueadas. Libere nas configurações do navegador ou do app e recarregue.</div>'
+ :`<div class="item"><div><div class="lbl" style="margin:0">Notificações</div><div class="mut sm">Desativadas. Ative para receber lembretes.</div></div><button class="btn" onclick="ativaNotif()">Ativar</button></div>`
+}catch(e){}}
+async function ativaNotif(){await permNotif();statusNotif()}
+async function testaNotif(){await notificar('🔔 Teste','As notificações estão funcionando.')}
+
+/* agendamento nativo */
+async function agenda(n){if(!LN||!n.r)return;try{await LN.cancel({notifications:[{id:n.r.nid}]})}catch(e){}
+ const sc={at:new Date(n.r.ts),allowWhileIdle:true};if(n.r.rep!=='none'){sc.every=n.r.rep;sc.repeats=true}
+ await LN.schedule({notifications:[{id:n.r.nid,title:'🔔 Lembrete',body:titulo(n),channelId:'lembretes',schedule:sc}]})}
+async function desagenda(n){if(LN&&n&&n.r){try{await LN.cancel({notifications:[{id:n.r.nid}]})}catch(e){}}}
+
+/* lista */
+function listaNotas(){$('nList').innerHTML=notas.map((n,i)=>{const a=n.r&&!n.r.done;
+ return`<div class="card nt ${a?'rem':''}" onclick="abreNota(${i})"><div class="pv">${esc(n.x||'Nota vazia')}</div><div class="note-meta"><span class="mut sm">${fmtD(n.u||n.c)}</span>${a?`<span class="chip on">🔔 ${fmtR(n.r)}</span>`:''}</div></div>`}).join('')||'<div class="card mut">Nenhuma nota ainda. Escreva acima e toque em +.</div>'}
+
+/* visualizar / editar */
+function mostra(){const n=notas[cur];edit=false;$('nEdit').style.display='none';$('nView').style.display='block';const a=n.r&&!n.r.done;
+ $('nView').innerHTML=`<div class="nview">${esc(n.x)}</div><div class="mut sm" style="margin:12px 0">${new Date(n.u||n.c||Date.now()).toLocaleString('pt-BR',{day:'2-digit',month:'long',hour:'2-digit',minute:'2-digit'})}</div><button type="button" class="chip ${a?'on':''}" onclick="abreRem()">${a?'🔔 '+fmtR(n.r):'+ Adicionar lembrete'}</button>`;
+ $('nBtns').innerHTML='<button class="btn" onclick="editaNota()">✏️ Editar</button><button class="btn s bad" onclick="delNota()">🗑</button>'}
+function abreNota(i){cur=i;abre('shN');notas[i].x?mostra():editaNota()}
+function editaNota(){const campo=$('nTxt');edit=true;campo.value=notas[cur].x;campo.setCustomValidity('');$('nView').style.display='none';$('nEdit').style.display='block';$('nBtns').innerHTML='';setTimeout(()=>campo.focus(),120)}
+const mudou=()=>$('nTxt').value!==notas[cur].x;
+function salvaNota(){const nota=notas[cur],campo=$('nTxt');
+ if(!campo.value.trim()){campo.setCustomValidity('Escreva algo para salvar a nota.');campo.reportValidity();return}
+ nota.x=campo.value;nota.u=Date.now();sv('notas',notas);if(nota.r&&!nota.r.done)agenda(nota).catch(()=>{});listaNotas();proximo();mostra()}
+function cancelaEd(){const n=notas[cur];if(!n.x){notas.splice(cur,1);sv('notas',notas);fecha('shN');cur=-1;edit=false;listaNotas();return}
+ if(mudou()&&!confirm('Descartar as alterações?'))return;mostra()}
+function fechaNota(){if(edit&&mudou()&&!confirm('Sair sem salvar?'))return;
+ const n=notas[cur];if(n&&!n.x){notas.splice(cur,1);sv('notas',notas)}fecha('shN');cur=-1;edit=false;listaNotas()}
+async function delNota(){if(confirm('Apagar esta nota?')){await desagenda(notas[cur]);notas.splice(cur,1);sv('notas',notas);fecha('shN');cur=-1;edit=false;listaNotas();proximo()}}
+function novaNota(){const agora=Date.now();notas.unshift({id:uid(),x:'',r:null,c:agora,u:agora});abreNota(0)}
+function rapida(){const texto=$('qIn').value.trim();if(!texto)return;$('qIn').value='';const agora=Date.now();notas.unshift({id:uid(),x:texto,r:null,c:agora,u:agora});sv('notas',notas);cur=0;listaNotas();abreRem()}
+
+/* lembrete */
+function setRD(d){$('rD').value=dstr(d);$('rT').value=p2(d.getHours())+':'+p2(d.getMinutes())}
+function rapidoR(k){const d=new Date();if(k===1)d.setHours(d.getHours()+1);else if(k===2){d.setHours(18,0,0,0);if(d<new Date())d.setDate(d.getDate()+1)}else{d.setDate(d.getDate()+1);d.setHours(9,0,0,0)}setRD(d)}
+function abreRem(){const n=notas[cur];$('rTit').textContent=titulo(n);
+ if(n.r&&!n.r.done){setRD(new Date(n.r.ts));$('rRep').value=n.r.rep;$('rRem').textContent='Remover lembrete'}
+ else{rapidoR(1);$('rRep').value='none';$('rRem').textContent='Agora não'}abre('shR')}
+const refN=()=>{listaNotas();proximo();if($('shN').classList.contains('open')&&!edit&&notas[cur])mostra()};
+async function salvaRem(){const n=notas[cur],ts=new Date($('rD').value+'T'+$('rT').value).getTime();
+ if(!ts||ts<=Date.now()){alert('Escolha um horário no futuro.');return}
+ const perm=await permNotif();
+ n.r={ts,rep:$('rRep').value,nid:(n.r&&n.r.nid)||nidc++,done:false};sv('nidc',nidc);sv('notas',notas);
+ try{await agenda(n)}catch(e){alert('Não consegui agendar: '+e.message)}
+ fecha('shR');refN();statusNotif();
+ if(!perm)alert('Lembrete salvo, mas as notificações estão desativadas. Toque em "Ativar" no topo da aba Notas.')}
+async function tiraRem(){const n=notas[cur];if(n.r&&!n.r.done){await desagenda(n);n.r=null;sv('notas',notas)}fecha('shR');refN()}
+
+/* disparo (no app nativo o Android avisa sozinho, mesmo offline e com o app fechado) */
+function venceu(){const now=Date.now();let ch=false;
+ for(const n of notas){const r=n.r;if(!r||r.done||r.ts>now)continue;ch=true;
+  if(!nativo&&'Notification' in window&&Notification.permission==='granted')notificar('🔔 Lembrete',titulo(n));
+  if(r.rep==='none')r.done=true;else{const st=r.rep==='day'?864e5:6048e5;while(r.ts<=now)r.ts+=st}}
+ if(ch){sv('notas',notas);refN()}}
+function proximo(){const f=notas.filter(n=>n.r&&!n.r.done).sort((a,b)=>a.r.ts-b.r.ts)[0];
+ if(!f){$('hNext').textContent='—';$('hNextS').textContent='Nenhum lembrete';return}
+ const d=new Date(f.r.ts),mn=Math.round((f.r.ts-Date.now())/6e4);
+ $('hNext').textContent=d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+ $('hNextS').textContent=titulo(f)+' · '+(mn<60?`em ${Math.max(mn,0)}min`:mn<1440?`em ${Math.floor(mn/60)}h`:d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'}))}
+
+/* finanças */
+let fin=ld('fin',[]),tipo='s';const mes=()=>new Date().toISOString().slice(0,7);
+function setT(t){tipo=t;$('tS').classList.toggle('on',t==='s');$('tE').classList.toggle('on',t==='e')}
+function addFin(){const v=parseFloat($('fV').value);if(!v)return;fin.push({id:Date.now(),m:mes(),t:tipo,d:$('fD').value||$('fC').value,c:$('fC').value,v});sv('fin',fin);$('fV').value=$('fD').value='';fecha('shF');rFin()}
+const delFin=id=>{if(confirm('Apagar lançamento?')){fin=fin.filter(x=>x.id!=id);sv('fin',fin);rFin()}};
+function rFin(){const l=fin.filter(x=>x.m===mes()),e=l.filter(x=>x.t=='e').reduce((s,x)=>s+x.v,0),s=l.filter(x=>x.t=='s').reduce((s,x)=>s+x.v,0),b=e-s,pct=e?Math.min(100,s/e*100):(s?100:0);
+ $('fMes').textContent=new Date().toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+ $('fSaldo').innerHTML=`<span class="${b>=0?'ok':'bad'}">${R(b)}</span>`;
+ $('fSub').textContent=`Entradas ${R(e)} · Saídas ${R(s)}`+(e?` · ${Math.round(s/e*100)}% gasto`:'');$('fBar').style.width=pct+'%';$('fBar').style.background=pct>90?'var(--bad)':'var(--ac)';
+ $('hSaldo').innerHTML=`<span class="${b>=0?'ok':'bad'}">${R(b)}</span>`;$('hSaldoS').textContent=e?`${Math.round(s/e*100)}% da renda gasta`:'Sem entradas';
+ const cat={};l.filter(x=>x.t=='s').forEach(x=>cat[x.c||'Outros']=(cat[x.c||'Outros']||0)+x.v);
+ $('fCat').innerHTML=Object.entries(cat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div style="margin-bottom:10px;color:var(--tx)"><div class="item"><span>${k}</span><b>${R(v)}</b></div><div class="bar"><i style="width:${v/s*100}%"></i></div></div>`).join('')||'Sem gastos.';
+ $('fList').innerHTML=l.slice().reverse().map(x=>`<div class="item" onclick="delFin(${x.id})" style="color:var(--tx)"><span>${x.d}<div class="mut sm">${x.c||''}</div></span><b class="${x.t=='e'?'ok':'bad'}">${x.t=='e'?'+':'−'}${R(x.v)}</b></div>`).join('')||'Nada ainda. Toque em + para lançar.'}
+
+/* notícias (mais recentes primeiro) */
+const TEMAS0={'Valorant':'Valorant','Tecnologia':'tecnologia inteligência artificial','Cloud':'cloud computing AWS OR Azure OR "Google Cloud"','Brasil':'governo federal nova lei OR "medida provisória" OR decreto OR reforma OR imposto','Mundo':'governo mudança política OR sanções OR tarifas OR acordo internacional'};
+let TEMAS=ld('temas',TEMAS0),tema=Object.keys(TEMAS)[0]??null,buscaAtual='',pedidoNews=0;
+const GN=q=>'https://news.google.com/rss/search?hl=pt-BR&gl=BR&ceid=BR:pt-419&q='+encodeURIComponent(q+' when:3d');
+async function tfetch(u,ms=9000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error(r.status);return r}finally{clearTimeout(t)}}
+function parseRSS(txt){const xml=new DOMParser().parseFromString(txt,'text/xml');
+ if(!xml.querySelector('channel'))throw new Error('RSS inválido');
+ return [...xml.querySelectorAll('item')].map(item=>({
+  title:item.querySelector('title')?.textContent,link:item.querySelector('link')?.textContent,
+  source:item.querySelector('source')?.textContent,ts:Date.parse(item.querySelector('pubDate')?.textContent)||0
+ }))}
+async function feed(q){const u=GN(q);
+ try{return parseRSS(await(await tfetch(u)).text())}catch(e){}
+ try{return parseRSS(await(await tfetch('https://api.allorigins.win/raw?url='+encodeURIComponent(u))).text())}catch(e){}
+ const r=await(await tfetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(u))).json();
+ if(!Array.isArray(r.items))throw new Error('Feed indisponível');
+ return r.items.map(item=>({title:item.title,link:item.link,ts:Date.parse(item.pubDate?.replace(' ','T')+'Z')||0}))}
+const chaveManchete=texto=>texto.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+function noticiaUnica(items){
+ const links=new Set(),manchetes=new Set(),resultado=[];
+ for(const item of items.slice().sort((primeira,segunda)=>segunda.ts-primeira.ts)){
+  let url;
+  try{url=new URL(item.link)}catch{continue}
+  if(!['https:','http:'].includes(url.protocol)||url.username||url.password)continue;
+  const tituloCompleto=(item.title||'').trim(),corte=tituloCompleto.lastIndexOf(' - ');
+  const sufixo=corte>0?tituloCompleto.slice(corte+3):'',fonte=item.source?.trim()||sufixo;
+  const manchete=sufixo&&chaveManchete(sufixo)===chaveManchete(fonte)?tituloCompleto.slice(0,corte):tituloCompleto;
+  const chave=chaveManchete(manchete);
+  if(!chave)continue;
+  const link=url.href;
+  url.hash='';
+  for(const parametro of Array.from(url.searchParams.keys())){
+   if(/^(utm_|fbclid$|gclid$)/i.test(parametro))url.searchParams.delete(parametro);
+  }
+  url.searchParams.sort();
+  const duplicada=links.has(url.href)||manchetes.has(chave);
+  links.add(url.href);manchetes.add(chave);
+  if(!duplicada)resultado.push({title:manchete,source:fonte,link,ts:item.ts});
+  if(resultado.length===12)break;
+ }
+ return resultado;
+}
+const ago=ts=>{if(!ts)return'';const m=Math.max(0,Math.round((Date.now()-ts)/6e4));return m<60?`há ${m} min`:m<1440?`há ${Math.floor(m/60)} h`:`há ${Math.floor(m/1440)} d`};
+function itemNoticia(item){return `<div class="item" style="display:block"><a href="${esc(item.link)}" target="_blank" rel="noopener">${esc(item.title)}<div class="src">${esc([item.source,ago(item.ts)].filter(Boolean).join(' · '))}</div></a></div>`}
+function chipsNews(){
+ const temas=Object.keys(TEMAS);
+ $('nChips').innerHTML=temas.map((nome,indice)=>{
+  const ativo=!buscaAtual&&nome===tema;
+  return `<button type="button" class="chip ${ativo?'on':''}" aria-pressed="${ativo}" onclick="pickT(${indice})">${esc(nome)}</button>`;
+ }).join('');
+ $('tList').innerHTML=temas.map((nome,indice)=>`<li><span>${esc(nome)}</span><button type="button" class="btn s" aria-label="Remover tema ${esc(nome)}" onclick="delTema(${indice})">Remover</button></li>`).join('');
+ $('tHelp').textContent=(temas.length?'':'Nenhum tema salvo. ')+'Para adicionar um tema, faça uma busca e toque em Salvar tema.';
+ $('tCurrent').textContent=buscaAtual?`Resultados para “${buscaAtual}”`:tema===null?'Notícias recentes':`Tema: ${tema}`;
+ $('tSave').hidden=!buscaAtual;
+}
+function pickT(indice){
+ tema=Object.keys(TEMAS)[indice]??null;buscaAtual='';$('tQ').value='';$('tQ').setCustomValidity('');
+ chipsNews();$('tCurrent').focus();noticias();
+}
+async function noticias(){
+ const consulta=buscaAtual||(tema===null?'':TEMAS[tema]),pedido=++pedidoNews,painel=$('nBody');
+ if(!consulta){
+  painel.innerHTML='<div class="news-state"><strong>Escolha um assunto</strong><p>Use a busca acima para ver as notícias dos últimos dias.</p></div>';
+  painel.setAttribute('aria-busy','false');return;
+ }
+ painel.setAttribute('aria-busy','true');
+ painel.innerHTML='<div class="news-state"><strong>Buscando notícias…</strong><div class="news-skeleton" aria-hidden="true"></div><div class="news-skeleton" aria-hidden="true"></div></div>';
+ try{
+  const lista=noticiaUnica(await feed(consulta));
+  if(pedido!==pedidoNews)return;
+  painel.innerHTML=lista.map(itemNoticia).join('')||'<div class="news-state"><strong>Nenhuma notícia recente</strong><p>Tente um assunto mais amplo ou escolha outro tema.</p></div>';
+ }catch{
+  if(pedido===pedidoNews)painel.innerHTML='<div class="news-state"><strong>Não foi possível carregar as notícias</strong><p>Confira sua conexão ou tente novamente em instantes.</p><button type="button" class="btn s" onclick="noticias()">Tentar de novo</button></div>';
+ }finally{
+  if(pedido===pedidoNews)painel.setAttribute('aria-busy','false');
+ }
+}
+function buscaTema(){
+ const campo=$('tQ'),consulta=campo.value.trim();
+ if(!consulta){campo.setCustomValidity('Digite um assunto para buscar.');campo.reportValidity();return}
+ const temaSalvo=Object.keys(TEMAS).find(nome=>TEMAS[nome].toLowerCase()===consulta.toLowerCase());
+ if(temaSalvo!==undefined){tema=temaSalvo;buscaAtual=''}else{buscaAtual=consulta}
+ chipsNews();$('tCurrent').focus();noticias();
+}
+function salvaTema(){
+ if(!buscaAtual)return;
+ let nome=buscaAtual,numero=2;
+ while(Object.hasOwn(TEMAS,nome))nome=`${buscaAtual} (${numero++})`;
+ TEMAS={...TEMAS,[nome]:buscaAtual};sv('temas',TEMAS);
+ tema=nome;buscaAtual='';$('tQ').value='';chipsNews();$('tCurrent').focus();
+}
+function delTema(indice){
+ const nome=Object.keys(TEMAS)[indice];
+ if(nome===undefined)return;
+ delete TEMAS[nome];sv('temas',TEMAS);
+ const removidoAtivo=tema===nome;
+ if(removidoAtivo)tema=Object.keys(TEMAS)[0]??null;
+ chipsNews();$('tManage').focus({preventScroll:true});
+ if(removidoAtivo&&!buscaAtual)noticias();
+}
+function resetTemas(){
+ if(!confirm('Restaurar os temas padrão? Seus temas personalizados serão removidos.'))return;
+ TEMAS={...TEMAS0};sv('temas',TEMAS);pickT(0);
+}
+
+/* instalar */
+let dp=null;
+function instalarInit(){addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('inst').hidden=false});addEventListener('appinstalled',()=>$('inst').hidden=true)}
+async function instalar(){if(dp){dp.prompt();dp=null;$('inst').hidden=true}}
+
+/* assistente: Claude, ChatGPT e Gemini (chaves ficam só neste aparelho) */
+const PROV={
+ claude:{nome:'Claude',modelo:'claude-sonnet-5-5',link:'https://console.anthropic.com/settings/keys',ph:'sk-ant-...',nota:'Cobrado por uso na sua conta Anthropic.'},
+ openai:{nome:'ChatGPT',modelo:'chat-latest',link:'https://platform.openai.com/api-keys',ph:'sk-...',nota:'A API da OpenAI é cobrada à parte da assinatura do ChatGPT.'},
+ gemini:{nome:'Gemini',modelo:'gemini-flash-latest',link:'https://aistudio.google.com/apikey',ph:'AIza...',nota:'Tem plano gratuito com limite diário no Google AI Studio.'}
+};
+let prov=ld('prov',ld('key','')?'claude':'gemini'),keys=ld('keys',{}),models=ld('models',{}),chats=ld('chats',{claude:ld('chat',[]),openai:[],gemini:[]}),web=ld('web',true);
+{const old=ld('key','');if(old&&!keys.claude){keys.claude=old;sv('keys',keys)}}
+function iaUI(){const P=PROV[prov],k=keys[prov];
+ $('pChips').innerHTML=Object.keys(PROV).map(p=>`<span class="chip ${p===prov?'on':''}" onclick="setProv('${p}')">${PROV[p].nome}${keys[p]?' ✓':''}</span>`).join('');
+ $('iaKey').innerHTML=k?`<div class="item mut sm" style="margin-bottom:12px"><span>${P.nome} · ${esc(models[prov]||P.modelo)}</span><span style="display:flex;gap:8px;align-items:center">${prov==='gemini'?`<span class="chip ${web?'on':''}" style="padding:6px 12px;font-size:12px" onclick="togWeb()">🌐 Web</span>`:''}<u onclick="ajustaIA()">ajustes</u> <u onclick="limpaChat()">limpar</u></span></div>`
+ :`<div class="card"><div class="lbl">Conectar o ${P.nome}</div><div class="mut sm" style="margin-bottom:12px">Crie uma chave em <a href="${P.link}" target="_blank" rel="noopener" style="color:var(--ac)">${P.link.replace('https://','').split('/')[0]}</a> e cole abaixo. ${P.nota} A chave fica só neste aparelho.</div><input id="kIn" type="password" placeholder="${P.ph}"><input id="mIn" placeholder="Modelo" value="${esc(models[prov]||P.modelo)}"><button class="btn b" onclick="salvaKey()">Salvar</button></div>`;
+ const h=chats[prov];$('chat').innerHTML=h.map(m=>`<div class="msg ${m.role==='user'?'u':'a'}">${esc(m.content)}</div>`).join('')||'<div class="mut sm" style="margin:6px 4px">Peça um plano do dia, ajuda com finanças ou ideias para suas notas.'+(prov==='gemini'?' Com 🌐 Web ligado, o Gemini pesquisa no Google.':'')+'</div>'}
+function setProv(p){prov=p;sv('prov',p);iaUI()}
+function salvaKey(){const k=$('kIn').value.trim(),m=$('mIn').value.trim();if(!k)return;keys[prov]=k;models[prov]=m||PROV[prov].modelo;sv('keys',keys);sv('models',models);iaUI()}
+function ajustaIA(){delete keys[prov];sv('keys',keys);iaUI()}
+function limpaChat(){chats[prov]=[];sv('chats',chats);iaUI()}
+function togWeb(){web=!web;sv('web',web);iaUI()}
+function ctxApp(){const n=new Date(),l=fin.filter(x=>x.m===mes()),e=l.filter(x=>x.t=='e').reduce((s,x)=>s+x.v,0),g=l.filter(x=>x.t=='s').reduce((s,x)=>s+x.v,0);
+ return `Você é o assistente pessoal do app Aurora. Responda em português do Brasil, de forma curta, prática e direta. Hoje é ${n.toLocaleString('pt-BR')}. Cidade: ${geo.n}. Lembretes pendentes: ${notas.filter(x=>x.r&&!x.r.done).map(x=>titulo(x)+' ('+fmtR(x.r)+')').join('; ')||'nenhum'}. Finanças do mês: entradas ${R(e)}, saídas ${R(g)}. Notas: ${notas.slice(0,8).map(titulo).join(' | ')||'nenhuma'}.`}
+const post=async(u,h,b)=>{const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json',...h},body:JSON.stringify(b)});const d=await r.json();if(d.error)throw new Error(d.error.message||JSON.stringify(d.error));return d};
+const CHAMA={
+ claude:async(k,m,sys,ms)=>{const d=await post('https://api.anthropic.com/v1/messages',{'x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},{model:m,max_tokens:1000,system:sys,messages:ms});return d.content.map(c=>c.text||'').join('')},
+ openai:async(k,m,sys,ms)=>{const d=await post('https://api.openai.com/v1/chat/completions',{Authorization:'Bearer '+k},{model:m,messages:[{role:'system',content:sys},...ms]});return d.choices[0].message.content},
+ gemini:async(k,m,sys,ms)=>{const b={systemInstruction:{parts:[{text:sys}]},contents:ms.map(x=>({role:x.role==='user'?'user':'model',parts:[{text:x.content}]}))};if(web)b.tools=[{google_search:{}}];
+  const d=await post(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{'x-goog-api-key':k},b);return(d.candidates[0].content.parts||[]).map(p=>p.text||'').join('')}
+};
+async function enviar(txt){const k=keys[prov];if(!k){iaUI();return}
+ const h=chats[prov];h.push({role:'user',content:txt},{role:'assistant',content:'…'});iaUI();scrollTo(0,1e5);
+ const ms=h.slice(0,-1).slice(-20);while(ms.length&&ms[0].role!=='user')ms.shift();
+ try{h[h.length-1].content=await CHAMA[prov](k,models[prov]||PROV[prov].modelo,ctxApp(),ms)}
+ catch(e){const m=String(e.message||e);h[h.length-1].content='Erro: '+m+(/fetch|network|load failed/i.test(m)&&!nativo?'\n\nO navegador pode bloquear este provedor (CORS). No app Android (APK) isso funciona.':'')+(prov==='gemini'&&web&&!/fetch|network/i.test(m)?'\n\nDica: tente desligar o botão 🌐 Web.':'')}
+ Object.keys(chats).forEach(x=>chats[x]=chats[x].slice(-40));sv('chats',chats);iaUI()}
+function enviarUI(){const t=$('cIn').value.trim();if(t){$('cIn').value='';enviar(t)}}
+function planejar(){if(keys[prov])enviar('Monte meu plano para hoje com base nos meus lembretes, finanças e notas.')}
+
+tick();clima();listaNotas();proximo();nativoInit();statusNotif();rFin();chipsNews();noticias();setInterval(noticias,18e5);if(!nome)mudaNome();$('nome').textContent=nome?nome+'.':'';iaUI();instalarInit();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')statusNotif()});
+</script></body></html>
