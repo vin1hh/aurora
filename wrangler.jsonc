@@ -1,6 +1,7 @@
 {
   "name": "aurora",
   "main": "worker.js",
+  "ai": { "binding": "AI" },
   "compatibility_date": "2026-11-30",
   "assets": {
     "directory": "./",

@@ -111,7 +111,7 @@ button.chip{font-family:inherit}
 #nTxt{min-height:45vh}
 </style></head><body>
 <div id="app">
-<header class="top"><img class="logo" src="icon-96.png" width="38" height="38" alt=""><div class="brand"><b>Aurora</b><small class="build">Build 0.7</small></div><span id="hora" class="mut sm"></span><button id="inst" class="lk" hidden onclick="instalar()">Instalar</button></header>
+<header class="top"><img class="logo" src="icon-96.png" width="38" height="38" alt=""><div class="brand"><b>Aurora</b><small class="build">Build 0.8</small></div><span id="hora" class="mut sm"></span><button id="inst" class="lk" hidden onclick="instalar()">Instalar</button></header>
 
 <div class="view on" id="v-hoje">
   <div class="dt" id="dt"></div>
@@ -504,17 +504,21 @@ async function instalar(){if(dp){dp.prompt();dp=null;$('inst').hidden=true}}
 
 /* assistente: Claude, ChatGPT e Gemini (chaves ficam só neste aparelho) */
 const PROV={
+ aurora:{nome:'Aurora IA',modelo:''},
  claude:{nome:'Claude',modelo:'claude-sonnet-5-5',link:'https://console.anthropic.com/settings/keys',ph:'sk-ant-...',nota:'Cobrado por uso na sua conta Anthropic.'},
  openai:{nome:'ChatGPT',modelo:'chat-latest',link:'https://platform.openai.com/api-keys',ph:'sk-...',nota:'A API da OpenAI é cobrada à parte da assinatura do ChatGPT.'},
  gemini:{nome:'Gemini',modelo:'gemini-flash-latest',link:'https://aistudio.google.com/apikey',ph:'AIza...',nota:'Tem plano gratuito com limite diário no Google AI Studio.'}
 };
-let prov=ld('prov',ld('key','')?'claude':'gemini'),keys=ld('keys',{}),models=ld('models',{}),chats=ld('chats',{claude:ld('chat',[]),openai:[],gemini:[]}),web=ld('web',true);
+const semKey=p=>p==='aurora',temKey=p=>semKey(p)||keys[p];let adv=ld('adv',false);
+let prov=ld('prov','aurora'),keys=ld('keys',{}),models=ld('models',{}),chats=ld('chats',{claude:ld('chat',[]),openai:[],gemini:[]}),web=ld('web',true);
 {const old=ld('key','');if(old&&!keys.claude){keys.claude=old;sv('keys',keys)}}
-function iaUI(){const P=PROV[prov],k=keys[prov];
- $('pChips').innerHTML=Object.keys(PROV).map(p=>`<span class="chip ${p===prov?'on':''}" onclick="setProv('${p}')">${PROV[p].nome}${keys[p]?' ✓':''}</span>`).join('');
- $('iaKey').innerHTML=k?`<div class="item mut sm" style="margin-bottom:12px"><span>${P.nome} · ${esc(models[prov]||P.modelo)}</span><span style="display:flex;gap:8px;align-items:center">${prov==='gemini'?`<span class="chip ${web?'on':''}" style="padding:6px 12px;font-size:12px" onclick="togWeb()">🌐 Web</span>`:''}<u onclick="ajustaIA()">ajustes</u> <u onclick="limpaChat()">limpar</u></span></div>`
+chats.aurora=chats.aurora||[];if(!semKey(prov)&&!keys[prov]){prov='aurora';sv('prov',prov)}
+function iaUI(){const P=PROV[prov],k=temKey(prov);
+ $('pChips').hidden=!adv;$('pChips').innerHTML=Object.keys(PROV).map(p=>`<span class="chip ${p===prov?'on':''}" onclick="setProv('${p}')">${PROV[p].nome}${keys[p]&&!semKey(p)?' ✓':''}</span>`).join('');
+ $('iaKey').innerHTML=semKey(prov)?`<div class="item mut sm" style="margin-bottom:12px"><span>✨ Aurora IA</span><span style="display:flex;gap:12px"><u onclick="togAdv()">${adv?'ocultar outros':'avançado'}</u> <u onclick="limpaChat()">limpar</u></span></div>`:k?`<div class="item mut sm" style="margin-bottom:12px"><span>${P.nome} · ${esc(models[prov]||P.modelo)}</span><span style="display:flex;gap:8px;align-items:center">${prov==='gemini'?`<span class="chip ${web?'on':''}" style="padding:6px 12px;font-size:12px" onclick="togWeb()">🌐 Web</span>`:''}<u onclick="ajustaIA()">ajustes</u> <u onclick="limpaChat()">limpar</u></span></div>`
  :`<div class="card"><div class="lbl">Conectar o ${P.nome}</div><div class="mut sm" style="margin-bottom:12px">Crie uma chave em <a href="${P.link}" target="_blank" rel="noopener" style="color:var(--ac)">${P.link.replace('https://','').split('/')[0]}</a> e cole abaixo. ${P.nota} A chave fica só neste aparelho.</div><input id="kIn" type="password" placeholder="${P.ph}"><input id="mIn" placeholder="Modelo" value="${esc(models[prov]||P.modelo)}"><button class="btn b" onclick="salvaKey()">Salvar</button></div>`;
  const h=chats[prov];$('chat').innerHTML=h.map(m=>`<div class="msg ${m.role==='user'?'u':'a'}">${esc(m.content)}</div>`).join('')||'<div class="mut sm" style="margin:6px 4px">Peça um plano do dia, ajuda com finanças ou ideias para suas notas.'+(prov==='gemini'?' Com 🌐 Web ligado, o Gemini pesquisa no Google.':'')+'</div>'}
+function togAdv(){adv=!adv;sv('adv',adv);if(!adv&&!semKey(prov)){prov='aurora';sv('prov',prov)}iaUI()}
 function setProv(p){prov=p;sv('prov',p);iaUI()}
 function salvaKey(){const k=$('kIn').value.trim(),m=$('mIn').value.trim();if(!k)return;keys[prov]=k;models[prov]=m||PROV[prov].modelo;sv('keys',keys);sv('models',models);iaUI()}
 function ajustaIA(){delete keys[prov];sv('keys',keys);iaUI()}
@@ -524,19 +528,24 @@ function ctxApp(){const n=new Date(),l=fin.filter(x=>x.m===mes()),e=l.filter(x=>
  return `Você é o assistente pessoal do app Aurora. Responda em português do Brasil, de forma curta, prática e direta. Hoje é ${n.toLocaleString('pt-BR')}. Cidade: ${geo.n}. Lembretes pendentes: ${notas.filter(x=>x.r&&!x.r.done).map(x=>titulo(x)+' ('+fmtR(x.r)+')').join('; ')||'nenhum'}. Finanças do mês: entradas ${R(e)}, saídas ${R(g)}. Notas: ${notas.slice(0,8).map(titulo).join(' | ')||'nenhuma'}.`}
 const post=async(u,h,b)=>{const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json',...h},body:JSON.stringify(b)});const d=await r.json();if(d.error)throw new Error(d.error.message||JSON.stringify(d.error));return d};
 const CHAMA={
+ aurora:async(k,m,sys,ms)=>{if(nativo)throw new Error('O assistente sem chave funciona na versão web do Aurora (instalada pelo navegador).');
+  let r;try{r=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({system:sys,messages:ms})})}catch(e){throw new Error('Sem conexão. Verifique a internet e tente de novo.')}
+  const d=await r.json().catch(()=>({}));
+  if(r.status===404)throw new Error('O assistente ainda não foi ativado neste servidor.');
+  if(!r.ok||!d.text)throw new Error(d.error||'Erro '+r.status);return d.text},
  claude:async(k,m,sys,ms)=>{const d=await post('https://api.anthropic.com/v1/messages',{'x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},{model:m,max_tokens:1000,system:sys,messages:ms});return d.content.map(c=>c.text||'').join('')},
  openai:async(k,m,sys,ms)=>{const d=await post('https://api.openai.com/v1/chat/completions',{Authorization:'Bearer '+k},{model:m,messages:[{role:'system',content:sys},...ms]});return d.choices[0].message.content},
  gemini:async(k,m,sys,ms)=>{const b={systemInstruction:{parts:[{text:sys}]},contents:ms.map(x=>({role:x.role==='user'?'user':'model',parts:[{text:x.content}]}))};if(web)b.tools=[{google_search:{}}];
   const d=await post(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{'x-goog-api-key':k},b);return(d.candidates[0].content.parts||[]).map(p=>p.text||'').join('')}
 };
-async function enviar(txt){const k=keys[prov];if(!k){iaUI();return}
+async function enviar(txt){const k=temKey(prov);if(!k){iaUI();return}
  const h=chats[prov];h.push({role:'user',content:txt},{role:'assistant',content:'…'});iaUI();scrollTo(0,1e5);
  const ms=h.slice(0,-1).slice(-20);while(ms.length&&ms[0].role!=='user')ms.shift();
  try{h[h.length-1].content=await CHAMA[prov](k,models[prov]||PROV[prov].modelo,ctxApp(),ms)}
- catch(e){const m=String(e.message||e);h[h.length-1].content='Erro: '+m+(/fetch|network|load failed/i.test(m)&&!nativo?'\n\nO navegador pode bloquear este provedor (CORS). No app Android (APK) isso funciona.':'')+(prov==='gemini'&&web&&!/fetch|network/i.test(m)?'\n\nDica: tente desligar o botão 🌐 Web.':'')}
+ catch(e){const m=String(e.message||e);h[h.length-1].content='Erro: '+m+(/fetch|network|load failed/i.test(m)&&!nativo&&prov!=='aurora'?'\n\nO navegador pode bloquear este provedor (CORS). No app Android (APK) isso funciona.':'')+(prov==='gemini'&&web&&!/fetch|network/i.test(m)?'\n\nDica: tente desligar o botão 🌐 Web.':'')}
  Object.keys(chats).forEach(x=>chats[x]=chats[x].slice(-40));sv('chats',chats);iaUI()}
 function enviarUI(){const t=$('cIn').value.trim();if(t){$('cIn').value='';enviar(t)}}
-function planejar(){if(keys[prov])enviar('Monte meu plano para hoje com base nos meus lembretes, finanças e notas.')}
+function planejar(){if(temKey(prov))enviar('Monte meu plano para hoje com base nos meus lembretes, finanças e notas.')}
 
 tick();clima();atualizaQ();listaNotas();proximo();nativoInit();statusNotif();rFin();chipsNews();noticias();setInterval(noticias,18e5);if(!nome)mudaNome();$('nome').textContent=nome?nome+'.':'';iaUI();instalarInit();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')statusNotif()});
