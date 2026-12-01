@@ -97,9 +97,21 @@ nav button.on{color:var(--ac)}
 .msg{max-width:88%;padding:12px 15px;border-radius:20px;margin-bottom:8px;white-space:pre-wrap}
 .msg.u{background:var(--ac);color:var(--acf);margin-left:auto;border-bottom-right-radius:6px}.msg.a{background:var(--card2);border-bottom-left-radius:6px}
 .comp{position:sticky;bottom:84px;display:flex;gap:8px;background:var(--bg);padding:8px 0}.comp input{margin:0}
+[hidden]{display:none!important}
+button.chip{font-family:inherit}
+.nhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}.nhead h1{margin:0}
+#nStat{padding:12px 16px;margin-bottom:14px}
+.composer{display:flex;gap:8px;align-items:stretch;margin-bottom:6px}.composer input{margin:0;flex:1;min-width:0}
+.composer .btn{flex:none;width:54px;padding:0;font-size:28px;line-height:1}
+.nhint{margin:0 4px 14px}
+.ntools input{margin-bottom:10px}
+.nt .tt{font-weight:700;font-size:17px;line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nt .tt+.pv{margin-top:4px;color:var(--mut);font-size:15px;-webkit-line-clamp:2}
+.nempty{text-align:center;padding:30px 18px}.nempty b{display:block;font-size:18px;margin-bottom:6px}.nempty p{margin:0 0 16px;color:var(--mut)}
+#nTxt{min-height:45vh}
 </style></head><body>
 <div id="app">
-<header class="top"><img class="logo" src="icon-96.png" width="38" height="38" alt=""><div class="brand"><b>Aurora</b><small class="build">Build 0.5</small></div><span id="hora" class="mut sm"></span><button id="inst" class="lk" hidden onclick="instalar()">Instalar</button></header>
+<header class="top"><img class="logo" src="icon-96.png" width="38" height="38" alt=""><div class="brand"><b>Aurora</b><small class="build">Build 0.7</small></div><span id="hora" class="mut sm"></span><button id="inst" class="lk" hidden onclick="instalar()">Instalar</button></header>
 
 <div class="view on" id="v-hoje">
   <div class="dt" id="dt"></div>
@@ -133,16 +145,25 @@ nav button.on{color:var(--ac)}
   </section>
 </div>
 
-<div class="view" id="v-notas"><h1>Notas</h1>
+<div class="view" id="v-notas">
+  <div class="nhead"><h1>Notas</h1><span id="nCount" class="mut sm"></span></div>
   <div class="card" id="nStat"></div>
-  <div class="comp" style="position:static;padding-top:0"><input id="qIn" placeholder="Nova nota ou tarefa (ex: comprar amaciante)" onkeydown="if(event.key==='Enter')rapida()"><button class="btn" onclick="rapida()">+</button></div>
-  <div id="nList"></div><button class="fab" onclick="novaNota()">✎</button></div>
+  <form class="composer" onsubmit="event.preventDefault();rapida()">
+    <input id="qIn" placeholder="Escreva uma nota ou tarefa…" aria-label="Nova nota rápida" autocomplete="off" enterkeyhint="done" oninput="atualizaQ()">
+    <button class="btn" type="submit" aria-label="Adicionar nota">+</button>
+  </form>
+  <div class="mut sm nhint" id="qHint"></div>
+  <div class="ntools" id="nTools" hidden>
+    <input id="nBusca" type="search" placeholder="Buscar nas notas" aria-label="Buscar nas notas" autocomplete="off" oninput="buscaN=this.value;listaNotas()">
+    <div class="chips" id="nFiltros"><button type="button" class="chip on" data-f="todas" onclick="filtraN('todas')">Todas</button><button type="button" class="chip" data-f="lembretes" onclick="filtraN('lembretes')">🔔 Com lembrete</button></div>
+  </div>
+  <div id="nList"></div><button class="fab" onclick="novaNota()" aria-label="Nova nota">+</button></div>
 
 <div class="view" id="v-fin"><h1>Finanças</h1>
   <div class="card"><div class="lbl" id="fMes"></div><div id="fSaldo" class="big"></div><div id="fSub" class="mut sm"></div><div class="bar"><i id="fBar" style="width:0"></i></div></div>
   <div class="card"><div class="lbl">Gastos por categoria</div><div id="fCat" class="mut sm">Sem lançamentos.</div></div>
   <div class="card"><div class="lbl">Lançamentos</div><div id="fList" class="mut sm">Nada ainda.</div></div>
-  <button class="fab" onclick="abre('shF')">+</button>
+  <button class="fab" onclick="abre('shF')" aria-label="Novo lançamento">+</button>
 </div>
 
 <div class="view" id="v-ia"><h1>Assistente</h1>
@@ -168,14 +189,13 @@ nav button.on{color:var(--ac)}
 <div class="sheet" id="shF" onclick="if(event.target===this)fecha('shF')"><div>
   <h1 style="font-size:22px">Novo lançamento</h1>
   <div class="seg"><span id="tS" class="on" onclick="setT('s')">Saída</span><span id="tE" onclick="setT('e')">Entrada</span></div>
-  <input id="fV" type="number" step="0.01" inputmode="decimal" placeholder="Valor (R$)" style="font-size:26px;font-weight:800"><input id="fD" placeholder="Descrição">
+  <input id="fV" type="text" inputmode="decimal" autocomplete="off" placeholder="Valor (R$) ex.: 12,50" aria-describedby="fErr" style="font-size:26px;font-weight:800" oninput="this.value=this.value.replace(/[^\d.,]/g,'');$('fErr').hidden=true" onkeydown="if(event.key==='Enter'){event.preventDefault();addFin()}"><div id="fErr" class="sm" role="alert" style="color:var(--bad);margin:-4px 0 10px" hidden>Digite um valor válido, como 12,50 ou 1.234,56.</div><input id="fD" placeholder="Descrição">
   <select id="fC"><option>Moradia</option><option>Comida</option><option>Transporte</option><option>Lazer</option><option>Assinaturas</option><option>Outros</option></select>
   <button class="btn b" onclick="addFin()">Salvar</button></div></div>
 <div class="sheet" id="shN" style="background:var(--bg);align-items:stretch"><div style="border-radius:0;max-height:100%;height:100%;background:var(--bg);border:0">
   <div class="item" style="margin-bottom:16px"><button class="btn s" onclick="fechaNota()">← Voltar</button><div id="nBtns" style="display:flex;gap:8px"></div></div>
   <div id="nView"></div>
-  <form id="nEdit" style="display:none" onsubmit="event.preventDefault();salvaNota()"><textarea id="nTxt" aria-label="Texto da nota" placeholder="Escreva sua nota…" oninput="this.setCustomValidity('')" required></textarea>
-    <div class="grid" style="margin-top:8px"><button class="btn s" type="button" onclick="cancelaEd()">Cancelar</button><button class="btn" type="submit">Salvar</button></div></form>
+  <form id="nEdit" style="display:none" onsubmit="event.preventDefault();salvaNota()"><textarea id="nTxt" aria-label="Texto da nota" placeholder="Escreva sua nota… (a primeira linha vira o título)" oninput="this.setCustomValidity('')" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();salvaNota()}" required></textarea></form>
 </div></div>
 <div class="sheet" id="shC" onclick="if(event.target===this)fecha('shC')"><div>
   <h1>Buscar cidade</h1>
@@ -267,15 +287,29 @@ async function agenda(n){if(!LN||!n.r)return;try{await LN.cancel({notifications:
 async function desagenda(n){if(LN&&n&&n.r){try{await LN.cancel({notifications:[{id:n.r.nid}]})}catch(e){}}}
 
 /* lista */
-function listaNotas(){$('nList').innerHTML=notas.map((n,i)=>{const a=n.r&&!n.r.done;
- return`<div class="card nt ${a?'rem':''}" onclick="abreNota(${i})"><div class="pv">${esc(n.x||'Nota vazia')}</div><div class="note-meta"><span class="mut sm">${fmtD(n.u||n.c)}</span>${a?`<span class="chip on">🔔 ${fmtR(n.r)}</span>`:''}</div></div>`}).join('')||'<div class="card mut">Nenhuma nota ainda. Escreva acima e toque em +.</div>'}
+let filtroN='todas',buscaN='';
+const normN=t=>String(t||'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase();
+function filtraN(f){filtroN=f;listaNotas()}
+function limpaFiltrosN(){filtroN='todas';buscaN='';$('nBusca').value='';listaNotas()}
+function atualizaQ(){$('qHint').textContent=$('qIn').value.trim()?'Toque em + (ou Enter) para salvar a nota.':'Toque em + para abrir o editor completo e escrever com calma.'}
+function listaNotas(){
+ const validas=notas.filter(n=>n.x&&n.x.trim());
+ $('nCount').textContent=validas.length?`${validas.length} ${validas.length===1?'nota':'notas'}`:'';
+ $('nTools').hidden=!validas.length;
+ document.querySelectorAll('#nFiltros .chip').forEach(c=>{const on=c.dataset.f===filtroN;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on)});
+ const q=normN(buscaN.trim());
+ const lista=notas.map((n,i)=>({n,i})).filter(({n})=>n.x&&n.x.trim()&&(filtroN!=='lembretes'||(n.r&&!n.r.done))&&(!q||normN(n.x).includes(q))).sort((x,y)=>(y.n.u||y.n.c||0)-(x.n.u||x.n.c||0));
+ if(!validas.length){$('nList').innerHTML='<div class="card nempty"><b>Nenhuma nota ainda</b><p>Anote uma ideia, uma tarefa ou algo para lembrar depois.</p><button class="btn" type="button" onclick="novaNota()">Escrever minha primeira nota</button></div>';return}
+ if(!lista.length){$('nList').innerHTML='<div class="card nempty"><b>Nada encontrado</b><p>Nenhuma nota combina com a busca ou o filtro.</p><button class="btn s" type="button" onclick="limpaFiltrosN()">Limpar busca</button></div>';return}
+ $('nList').innerHTML=lista.map(({n,i})=>{const a=n.r&&!n.r.done,linhas=n.x.trim().split(/\r?\n/),tt=linhas[0],resto=linhas.slice(1).join('\n').trim();
+  return`<div class="card nt ${a?'rem':''}" role="button" tabindex="0" onclick="abreNota(${i})" onkeydown="if(event.key==='Enter')abreNota(${i})"><div class="tt">${esc(tt)}</div>${resto?`<div class="pv">${esc(resto)}</div>`:''}<div class="note-meta"><span class="mut sm">${fmtD(n.u||n.c)}</span>${a?`<span class="chip on">🔔 ${fmtR(n.r)}</span>`:''}</div></div>`}).join('')}
 
 /* visualizar / editar */
 function mostra(){const n=notas[cur];edit=false;$('nEdit').style.display='none';$('nView').style.display='block';const a=n.r&&!n.r.done;
  $('nView').innerHTML=`<div class="nview">${esc(n.x)}</div><div class="mut sm" style="margin:12px 0">${new Date(n.u||n.c||Date.now()).toLocaleString('pt-BR',{day:'2-digit',month:'long',hour:'2-digit',minute:'2-digit'})}</div><button type="button" class="chip ${a?'on':''}" onclick="abreRem()">${a?'🔔 '+fmtR(n.r):'+ Adicionar lembrete'}</button>`;
  $('nBtns').innerHTML='<button class="btn" onclick="editaNota()">✏️ Editar</button><button class="btn s bad" onclick="delNota()">🗑</button>'}
 function abreNota(i){cur=i;abre('shN');notas[i].x?mostra():editaNota()}
-function editaNota(){const campo=$('nTxt');edit=true;campo.value=notas[cur].x;campo.setCustomValidity('');$('nView').style.display='none';$('nEdit').style.display='block';$('nBtns').innerHTML='';setTimeout(()=>campo.focus(),120)}
+function editaNota(){const campo=$('nTxt');edit=true;campo.value=notas[cur].x;campo.setCustomValidity('');$('nView').style.display='none';$('nEdit').style.display='block';$('nBtns').innerHTML='<button class="btn" type="button" onclick="salvaNota()">Salvar</button>';setTimeout(()=>campo.focus(),120)}
 const mudou=()=>$('nTxt').value!==notas[cur].x;
 function salvaNota(){const nota=notas[cur],campo=$('nTxt');
  if(!campo.value.trim()){campo.setCustomValidity('Escreva algo para salvar a nota.');campo.reportValidity();return}
@@ -286,7 +320,7 @@ function fechaNota(){if(edit&&mudou()&&!confirm('Sair sem salvar?'))return;
  const n=notas[cur];if(n&&!n.x){notas.splice(cur,1);sv('notas',notas)}fecha('shN');cur=-1;edit=false;listaNotas()}
 async function delNota(){if(confirm('Apagar esta nota?')){await desagenda(notas[cur]);notas.splice(cur,1);sv('notas',notas);fecha('shN');cur=-1;edit=false;listaNotas();proximo()}}
 function novaNota(){const agora=Date.now();notas.unshift({id:uid(),x:'',r:null,c:agora,u:agora});abreNota(0)}
-function rapida(){const texto=$('qIn').value.trim();if(!texto)return;$('qIn').value='';const agora=Date.now();notas.unshift({id:uid(),x:texto,r:null,c:agora,u:agora});sv('notas',notas);cur=0;listaNotas();abreRem()}
+function rapida(){const texto=$('qIn').value.trim();if(!texto){novaNota();return}$('qIn').value='';atualizaQ();const agora=Date.now();notas.unshift({id:uid(),x:texto,r:null,c:agora,u:agora});sv('notas',notas);cur=0;listaNotas();abreRem()}
 
 /* lembrete */
 function setRD(d){$('rD').value=dstr(d);$('rT').value=p2(d.getHours())+':'+p2(d.getMinutes())}
@@ -319,7 +353,17 @@ function proximo(){const f=notas.filter(n=>n.r&&!n.r.done).sort((a,b)=>a.r.ts-b.
 /* finanças */
 let fin=ld('fin',[]),tipo='s';const mes=()=>new Date().toISOString().slice(0,7);
 function setT(t){tipo=t;$('tS').classList.toggle('on',t==='s');$('tE').classList.toggle('on',t==='e')}
-function addFin(){const v=parseFloat($('fV').value);if(!v)return;fin.push({id:Date.now(),m:mes(),t:tipo,d:$('fD').value||$('fC').value,c:$('fC').value,v});sv('fin',fin);$('fV').value=$('fD').value='';fecha('shF');rFin()}
+function parseValor(txt){
+ let s=String(txt||'').replace(/[R$\s]/g,'').replace(/[.,]$/,'');
+ if(!s)return NaN;
+ const c=s.includes(','),p=s.includes('.');
+ if(c&&p){s=s.lastIndexOf(',')>s.lastIndexOf('.')?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'')}
+ else if(c){s=/^\d{1,3}(,\d{3}){2,}$/.test(s)?s.replace(/,/g,''):s.replace(',','.')}
+ else if(p&&/^\d{1,3}(\.\d{3})+$/.test(s)){s=s.replace(/\./g,'')}
+ if(!/^\d+(\.\d+)?$/.test(s))return NaN;
+ const n=Math.round(parseFloat(s)*100)/100;
+ return n>0&&n<1e12?n:NaN}
+function addFin(){const v=parseValor($('fV').value);if(isNaN(v)){$('fErr').hidden=false;$('fV').focus();return}$('fErr').hidden=true;fin.push({id:Date.now(),m:mes(),t:tipo,d:$('fD').value||$('fC').value,c:$('fC').value,v});sv('fin',fin);$('fV').value=$('fD').value='';fecha('shF');rFin()}
 const delFin=id=>{if(confirm('Apagar lançamento?')){fin=fin.filter(x=>x.id!=id);sv('fin',fin);rFin()}};
 function rFin(){const l=fin.filter(x=>x.m===mes()),e=l.filter(x=>x.t=='e').reduce((s,x)=>s+x.v,0),s=l.filter(x=>x.t=='s').reduce((s,x)=>s+x.v,0),b=e-s,pct=e?Math.min(100,s/e*100):(s?100:0);
  $('fMes').textContent=new Date().toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
@@ -333,7 +377,9 @@ function rFin(){const l=fin.filter(x=>x.m===mes()),e=l.filter(x=>x.t=='e').reduc
 /* notícias (mais recentes primeiro) */
 const TEMAS0={'Valorant':'Valorant','Tecnologia':'tecnologia inteligência artificial','Cloud':'cloud computing AWS OR Azure OR "Google Cloud"','Brasil':'governo federal nova lei OR "medida provisória" OR decreto OR reforma OR imposto','Mundo':'governo mudança política OR sanções OR tarifas OR acordo internacional'};
 let TEMAS=ld('temas',TEMAS0),tema=Object.keys(TEMAS)[0]??null,buscaAtual='',pedidoNews=0;
-const GN=q=>'https://news.google.com/rss/search?hl=pt-BR&gl=BR&ceid=BR:pt-419&q='+encodeURIComponent(q+' when:3d');
+const ED_PT={hl:'pt-BR',gl:'BR',ceid:'BR:pt-419'},ED_EN={hl:'en-US',gl:'US',ceid:'US:en'};
+const GNq=(q,dias,ed)=>`hl=${ed.hl}&gl=${ed.gl}&ceid=${ed.ceid}&q=`+encodeURIComponent(q+(dias?` when:${dias}d`:''));
+const GN=(q,dias,ed)=>'https://news.google.com/rss/search?'+GNq(q,dias,ed);
 async function tfetch(u,ms=9000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error(r.status);return r}finally{clearTimeout(t)}}
 function parseRSS(txt){const xml=new DOMParser().parseFromString(txt,'text/xml');
  if(!xml.querySelector('channel'))throw new Error('RSS inválido');
@@ -341,12 +387,28 @@ function parseRSS(txt){const xml=new DOMParser().parseFromString(txt,'text/xml')
   title:item.querySelector('title')?.textContent,link:item.querySelector('link')?.textContent,
   source:item.querySelector('source')?.textContent,ts:Date.parse(item.querySelector('pubDate')?.textContent)||0
  }))}
-async function feed(q){const u=GN(q);
+let semApi=false;
+async function feed(q,dias,ed){const u=GN(q,dias,ed);
+ if(!semApi){try{return parseRSS(await(await tfetch('/api/news?'+GNq(q,dias,ed))).text())}catch(e){semApi=true}}
  try{return parseRSS(await(await tfetch(u)).text())}catch(e){}
  try{return parseRSS(await(await tfetch('https://api.allorigins.win/raw?url='+encodeURIComponent(u))).text())}catch(e){}
  const r=await(await tfetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(u))).json();
  if(!Array.isArray(r.items))throw new Error('Feed indisponível');
  return r.items.map(item=>({title:item.title,link:item.link,ts:Date.parse(item.pubDate?.replace(' ','T')+'Z')||0}))}
+const MIN_NEWS=5;
+function afrouxa(q){if(/["()]|\bOR\b/.test(q))return null;const w=[...new Set(q.split(/\s+/).filter(x=>x.length>2))];return w.length>=2?w.join(' OR '):null}
+async function buscaNoticias(q){
+ let lista=noticiaUnica(await feed(q,3,ED_PT));
+ if(lista.length>=MIN_NEWS)return{lista,aviso:''};
+ const extra=await Promise.allSettled([feed(q,30,ED_PT),feed(q,30,ED_EN)]);
+ let todos=extra.flatMap(x=>x.status==='fulfilled'?x.value:[]);
+ lista=noticiaUnica(todos);
+ let aviso='Poucas notícias nos últimos 3 dias, então ampliei a busca para 30 dias e incluí fontes em inglês.';
+ if(lista.length<3){
+  const f=afrouxa(q);
+  if(f){try{lista=noticiaUnica(todos.concat(await feed(f,30,ED_PT)));aviso='Poucos resultados exatos, então busquei também por cada palavra do tema (últimos 30 dias).'}catch(e){}}
+ }
+ return{lista,aviso}}
 const chaveManchete=texto=>texto.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 function noticiaUnica(items){
  const links=new Set(),manchetes=new Set(),resultado=[];
@@ -398,9 +460,9 @@ async function noticias(){
  painel.setAttribute('aria-busy','true');
  painel.innerHTML='<div class="news-state"><strong>Buscando notícias…</strong><div class="news-skeleton" aria-hidden="true"></div><div class="news-skeleton" aria-hidden="true"></div></div>';
  try{
-  const lista=noticiaUnica(await feed(consulta));
+  const {lista,aviso}=await buscaNoticias(consulta);
   if(pedido!==pedidoNews)return;
-  painel.innerHTML=lista.map(itemNoticia).join('')||'<div class="news-state"><strong>Nenhuma notícia recente</strong><p>Tente um assunto mais amplo ou escolha outro tema.</p></div>';
+  painel.innerHTML=(lista.length&&aviso?`<div class="news-state" style="margin-bottom:10px"><p>${esc(aviso)}</p></div>`:'')+lista.map(itemNoticia).join('')||'<div class="news-state"><strong>Nenhuma notícia encontrada</strong><p>Procurei nos últimos 30 dias, em português e inglês. Tente outro termo ou um assunto mais amplo.</p></div>';
  }catch{
   if(pedido===pedidoNews)painel.innerHTML='<div class="news-state"><strong>Não foi possível carregar as notícias</strong><p>Confira sua conexão ou tente novamente em instantes.</p><button type="button" class="btn s" onclick="noticias()">Tentar de novo</button></div>';
  }finally{
@@ -476,6 +538,6 @@ async function enviar(txt){const k=keys[prov];if(!k){iaUI();return}
 function enviarUI(){const t=$('cIn').value.trim();if(t){$('cIn').value='';enviar(t)}}
 function planejar(){if(keys[prov])enviar('Monte meu plano para hoje com base nos meus lembretes, finanças e notas.')}
 
-tick();clima();listaNotas();proximo();nativoInit();statusNotif();rFin();chipsNews();noticias();setInterval(noticias,18e5);if(!nome)mudaNome();$('nome').textContent=nome?nome+'.':'';iaUI();instalarInit();
+tick();clima();atualizaQ();listaNotas();proximo();nativoInit();statusNotif();rFin();chipsNews();noticias();setInterval(noticias,18e5);if(!nome)mudaNome();$('nome').textContent=nome?nome+'.':'';iaUI();instalarInit();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')statusNotif()});
 </script></body></html>

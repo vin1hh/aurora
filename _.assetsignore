@@ -1,0 +1,8 @@
+wrangler.jsonc
+worker.js
+.assetsignore
+README.md
+readme.md
+assets
+node_modules
+.git

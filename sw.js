@@ -1,4 +1,4 @@
-const cacheName = 'aurora-build-0.5';
+const cacheName = 'aurora-build-0.7';
 const assets = ['./', './index.html', './manifest.json', './icon-96.png', './icon-192.png?v=0.5', './icon-512.png?v=0.5'];
 
 self.addEventListener('install', event => {
